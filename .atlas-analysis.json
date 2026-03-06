@@ -1,0 +1,164 @@
+{
+  "projectType": "framework",
+  "projectName": "AXON",
+  "projectDescription": "The first programming language for AI with cognitive primitives, semantic types, and declarative reasoning that compiles to any model.",
+  "theme": "aspen",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/cognitive-primitives",
+              "concepts/type-system",
+              "concepts/compilation-pipeline",
+              "concepts/error-handling"
+            ]
+          },
+          {
+            "group": "Language Reference",
+            "pages": [
+              "language/syntax-overview",
+              "language/persona",
+              "language/context",
+              "language/flow",
+              "language/anchor",
+              "language/types",
+              "language/tools",
+              "language/memory"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/contract-analyzer",
+              "examples/sentiment-analysis",
+              "examples/data-extraction",
+              "examples/multi-step-reasoning"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Architecture",
+        "groups": [
+          {
+            "group": "Compiler",
+            "pages": [
+              "architecture/overview",
+              "architecture/lexer-parser",
+              "architecture/ast-ir",
+              "architecture/type-checker"
+            ]
+          },
+          {
+            "group": "Backends",
+            "pages": [
+              "architecture/backends/overview",
+              "architecture/backends/anthropic",
+              "architecture/backends/openai",
+              "architecture/backends/gemini",
+              "architecture/backends/ollama"
+            ]
+          },
+          {
+            "group": "Runtime",
+            "pages": [
+              "architecture/runtime/executor",
+              "architecture/runtime/validators",
+              "architecture/runtime/retry-engine",
+              "architecture/runtime/tracer",
+              "architecture/runtime/memory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/overview",
+              "cli/check",
+              "cli/compile",
+              "cli/run",
+              "cli/trace"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "cli/api-keys",
+              "cli/tool-modes",
+              "cli/backends"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Python API",
+            "pages": [
+              "api/overview",
+              "api/lexer",
+              "api/parser",
+              "api/type-checker",
+              "api/ir-generator",
+              "api/backends"
+            ]
+          },
+          {
+            "group": "Runtime API",
+            "pages": [
+              "api/runtime/executor",
+              "api/runtime/context",
+              "api/runtime/tools",
+              "api/runtime/memory"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Compiled language with formal EBNF grammar targeting LLMs instead of CPUs",
+    "12 cognitive primitives (persona, flow, reason, anchor, validate, refine, memory, tool, probe, weave, context, intent)",
+    "Epistemic type system with partial order lattice representing meaning and cognitive state",
+    "Multiple compiler backends (Anthropic, OpenAI, Gemini, Ollama) for model-agnostic execution",
+    "Runtime with semantic validators, retry engine, execution tracing, and self-healing mechanisms",
+    "Native tool system with stub and real backend implementations",
+    "CLI with check, compile, run, and trace commands"
+  ],
+  "publicApiSurface": [
+    "Lexer - Source code tokenization",
+    "Parser - Token stream to AST parsing",
+    "TypeChecker - Semantic type validation",
+    "IRGenerator - AST to intermediate representation",
+    "get_backend() - Backend factory for Anthropic/OpenAI/Gemini/Ollama",
+    "Executor - Flow execution engine",
+    "RetryEngine - Adaptive retry with failure context",
+    "SemanticValidator - Output type validation",
+    "Tracer - Execution trace recording",
+    "RuntimeToolRegistry - Tool registration and dispatch",
+    "axon check - Syntax validation command",
+    "axon compile - IR compilation command",
+    "axon run - End-to-end execution command",
+    "axon trace - Trace visualization command"
+  ]
+}
