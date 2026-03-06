@@ -1,97 +1,178 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "AXON: The First Programming Language for AI"
+description: "A compiled language with cognitive primitives, semantic types, and declarative reasoning that targets LLMs instead of CPUs"
 ---
 
-## Setting up
+<div style={{textAlign: 'center', padding: '3rem 0'}}>
+  <h1 style={{fontSize: '3.5rem', fontWeight: 700, color: '#1a1a1a', marginBottom: '1.5rem'}}>
+    AXON
+  </h1>
+  <p style={{fontSize: '1.25rem', color: '#545454', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: 1.6}}>
+    The first programming language for AI with cognitive primitives, semantic types, and declarative reasoning. Compile to any model.
+  </p>
+  <div style={{display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap'}}>
+    <a href="/quickstart" style={{backgroundColor: '#94cb04', color: '#1a1a1a', padding: '0.75rem 2rem', borderRadius: '6px', fontWeight: 600, textDecoration: 'none'}}>
+      Get Started
+    </a>
+    <a href="https://github.com/Bemarking/axon-ai" style={{backgroundColor: 'transparent', color: '#1a1a1a', padding: '0.75rem 2rem', border: '2px solid #e6e6e6', borderRadius: '6px', fontWeight: 600, textDecoration: 'none'}}>
+      View on GitHub
+    </a>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+## What is AXON?
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+AXON is a **compiled language** that targets LLMs instead of CPUs. It has a formal EBNF grammar, a lexer, parser, AST, intermediate representation, multiple compiler backends (Anthropic, OpenAI, Gemini, Ollama), and a runtime with semantic type checking, retry engines, and execution tracing.
 
-## Make it yours
+It is **not** a Python library, a LangChain wrapper, or a YAML DSL.
 
-Design a docs site that looks great and empowers your users.
+```axon contract_analyzer.axon
+persona LegalExpert {
+    domain: ["contract law", "IP", "corporate"]
+    tone: precise
+    confidence_threshold: 0.85
+    refuse_if: [speculation, unverifiable_claim]
+}
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+anchor NoHallucination {
+    require: source_citation
+    confidence_floor: 0.75
+    unknown_response: "Insufficient information"
+}
+
+flow AnalyzeContract(doc: Document) -> StructuredReport {
+    step Extract {
+        probe doc for [parties, obligations, dates, penalties]
+        output: EntityMap
+    }
+    step Assess {
+        reason {
+            chain_of_thought: enabled
+            given: Extract.output
+            ask: "Are there ambiguous or risky clauses?"
+            depth: 3
+        }
+        output: RiskAnalysis
+    }
+    step Check {
+        validate Assess.output against: ContractSchema
+        if confidence < 0.8 -> refine(max_attempts: 2)
+        output: ValidatedAnalysis
+    }
+    step Report {
+        weave [Extract.output, Check.output]
+        format: StructuredReport
+        include: [summary, risks, recommendations]
+    }
+}
+```
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="12 Cognitive Primitives" icon="brain" href="/concepts/cognitive-primitives">
+    persona, flow, reason, anchor, validate, refine, memory, tool, probe, weave, context, intent
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Epistemic Type System" icon="diagram-project" href="/concepts/type-system">
+    Types represent meaning and cognitive state with partial order lattice
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Multi-Model Compilation" icon="gears" href="/architecture/backends/overview">
+    Compile to Anthropic, OpenAI, Gemini, or Ollama backends
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Runtime Self-Healing" icon="rotate" href="/architecture/runtime/retry-engine">
+    Automatic retry with failure context for semantic validation
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Quick Start
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Install AXON">
+    Install from PyPI with pip
+    
+    <CodeGroup>
+    ```bash pip
+    pip install axon-lang
+    ```
+    ```bash with tools
+    pip install axon-lang[tools]
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Write your first program">
+    Create a `.axon` file with your cognitive flow
+    
+    ```axon hello.axon
+    persona Assistant {
+        tone: friendly
+    }
+    
+    flow Greet(name: String) -> String {
+        step SayHello {
+            ask: "Say hello to {name}"
+            output: String
+        }
+    }
+    ```
+  </Step>
+  
+  <Step title="Compile and run">
+    Execute with the AXON CLI
+    
+    ```bash
+    axon run hello.axon
+    ```
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Architecture Overview
 
-## Need inspiration?
+AXON follows a traditional compiler pipeline with semantic validation:
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+```
+.axon source → Lexer → Tokens → Parser → AST
+                                           │
+                              Type Checker (semantic validation)
+                                           │
+                              IR Generator → AXON IR (JSON-serializable)
+                                           │
+                              Backend (Anthropic │ OpenAI │ Gemini │ Ollama)
+                                           │
+                              Runtime (Executor + Validators + Tracer)
+                                           │
+                              Typed Output (validated, traced result)
+```
+
+## Explore the Documentation
+
+<CardGroup cols={3}>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/cognitive-primitives">
+    Learn about cognitive primitives and the type system
+  </Card>
+  <Card title="Language Reference" icon="code" href="/language/syntax-overview">
+    Complete syntax reference for AXON
+  </Card>
+  <Card title="CLI Reference" icon="terminal" href="/cli/overview">
+    Command-line tools for compiling and running AXON
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture/overview">
+    Understand the compiler and runtime internals
+  </Card>
+  <Card title="Examples" icon="flask" href="/examples/contract-analyzer">
+    Real-world examples and use cases
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/overview">
+    Python API for programmatic usage
+  </Card>
+</CardGroup>
+
+## Why AXON?
+
+Traditional programming languages were designed for deterministic machines. AI operates on probability, context, intention, and semantics. AXON provides primitives that match how AI thinks:
+
+- **Declarative over imperative** — describe _what_, not _how_
+- **Semantic over syntactic** — types carry meaning, not layout
+- **Composable cognition** — blocks compose like neurons
+- **Configurable determinism** — spectrum from exploration to precision
+- **Failure as first-class citizen** — retry, refine, fallback are native

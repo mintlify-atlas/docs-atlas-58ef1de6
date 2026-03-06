@@ -1,0 +1,143 @@
+---
+title: 'Python API Overview'
+description: 'Complete reference for the AXON compiler and runtime Python API'
+---
+
+The AXON Python API provides programmatic access to the compiler pipeline and runtime execution engine. This allows you to compile and execute AXON programs directly from Python, integrate AXON into larger applications, or build custom tooling.
+
+## Architecture
+
+The AXON API is organized into three major phases:
+
+### Phase 1: Compilation Pipeline
+
+```python
+from axon import Lexer, Parser, TypeChecker, IRGenerator
+
+source = open("my_program.axon").read()
+
+# Phase 1.1: Lexical analysis
+lexer = Lexer(source, filename="my_program.axon")
+tokens = lexer.tokenize()
+
+# Phase 1.2: Parsing
+parser = Parser(tokens)
+ast = parser.parse()
+
+# Phase 1.3: Type checking
+checker = TypeChecker(ast)
+errors = checker.check()
+
+if errors:
+    for error in errors:
+        print(f"Error at line {error.line}: {error.message}")
+    exit(1)
+
+# Phase 1.4: IR generation
+ir_gen = IRGenerator()
+ir_program = ir_gen.generate(ast)
+```
+
+### Phase 2: Backend Compilation
+
+```python
+from axon import get_backend
+
+# Select a backend
+backend = get_backend("anthropic")
+
+# Compile to provider-specific prompts
+compiled = backend.compile_program(ir_program)
+
+print(compiled.to_dict())
+```
+
+### Phase 3: Runtime Execution
+
+```python
+from axon.runtime import Executor, ModelClient
+from anthropic import Anthropic
+
+class AnthropicClient(ModelClient):
+    def __init__(self, api_key: str):
+        self.client = Anthropic(api_key=api_key)
+    
+    async def call(self, system_prompt: str, user_prompt: str, **kwargs):
+        response = self.client.messages.create(
+            model="claude-3-5-sonnet-20241022",
+            system=system_prompt,
+            messages=[{"role": "user", "content": user_prompt}]
+        )
+        return ModelResponse(content=response.content[0].text)
+
+# Execute the compiled program
+client = AnthropicClient(api_key="...")
+executor = Executor(client=client)
+
+result = await executor.execute(compiled)
+
+for unit in result.unit_results:
+    print(f"Flow: {unit.flow_name}")
+    for step in unit.step_results:
+        print(f"  {step.step_name}: {step.response.content}")
+```
+
+## Quick Reference
+
+### Compiler API
+
+| Class | Purpose | Documentation |
+|-------|---------|---------------|
+| `Lexer` | Tokenizes source code | [Lexer API](/api/lexer) |
+| `Parser` | Builds abstract syntax tree | [Parser API](/api/parser) |
+| `TypeChecker` | Validates epistemic types | [TypeChecker API](/api/type-checker) |
+| `IRGenerator` | Generates intermediate representation | [IR Generator API](/api/ir-generator) |
+
+### Backend API
+
+| Function/Class | Purpose | Documentation |
+|----------------|---------|---------------|
+| `get_backend(name)` | Get a backend instance | [Backends API](/api/backends) |
+| `BACKEND_REGISTRY` | Available backend registry | [Backends API](/api/backends) |
+| `BaseBackend` | Abstract backend interface | [Backends API](/api/backends) |
+
+### Runtime API
+
+| Class | Purpose | Documentation |
+|-------|---------|---------------|
+| `Executor` | Main runtime orchestrator | [Executor API](/api/runtime/executor) |
+| `ContextManager` | Execution state management | [Context API](/api/runtime/context) |
+| `BaseTool` | Tool implementation interface | [Tools API](/api/runtime/tools) |
+| `MemoryBackend` | Semantic memory storage | [Memory API](/api/runtime/memory) |
+
+## Installation
+
+```bash
+pip install axon-lang
+```
+
+## Version
+
+Current version: `0.4.0a0`
+
+```python
+import axon
+print(axon.__version__)  # '0.4.0a0'
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Lexer API" icon="code" href="/api/lexer">
+    Tokenize AXON source code
+  </Card>
+  <Card title="Parser API" icon="sitemap" href="/api/parser">
+    Build cognitive syntax trees
+  </Card>
+  <Card title="Executor API" icon="play" href="/api/runtime/executor">
+    Execute compiled programs
+  </Card>
+  <Card title="Tools API" icon="wrench" href="/api/runtime/tools">
+    Build custom runtime tools
+  </Card>
+</CardGroup>

@@ -1,0 +1,467 @@
+---
+title: axon trace
+description: Visualize and analyze AXON execution traces
+---
+
+The `axon trace` command renders execution traces as human-readable timelines, making it easy to debug flow execution, identify bottlenecks, and analyze model behavior.
+
+## Synopsis
+
+```bash
+axon trace <file.trace.json> [--no-color]
+```
+
+## Description
+
+Reads a `.trace.json` file (produced by `axon run --trace`) and renders it as a formatted timeline with:
+
+- Step boundaries and durations
+- Model API calls with token counts
+- Anchor checks (pass/breach)
+- Validation results
+- Retry attempts and refinement loops
+- Memory operations
+- Confidence checks
+
+Traces provide complete observability into AXON program execution.
+
+## Arguments
+
+<ParamField path="file" type="string" required>
+  Path to the `.trace.json` file to visualize
+</ParamField>
+
+## Options
+
+<ParamField path="--no-color" type="flag">
+  Disable ANSI color codes in output (useful for log files or non-TTY environments)
+</ParamField>
+
+## Exit Codes
+
+| Code | Meaning |
+|------|----------|
+| `0` | Success — trace rendered |
+| `2` | File not found or invalid JSON |
+
+## Output Format
+
+### Trace Timeline
+
+```bash
+$ axon trace contract_analyzer.trace.json
+
+════════════════════════════════════════════════════════════
+  AXON Execution Trace
+════════════════════════════════════════════════════════════
+  source: contract_analyzer.axon
+  backend: anthropic
+
+  ┌─ Flow: AnalyzeContract (1247ms)
+  │ [step_start]  Extract
+  │ [model_call]  claude-3-5-sonnet-20241022
+  │   prompt_tokens: 342
+  │   completion_tokens: 156
+  │ [validation_pass]  EntityMap
+  │ [step_end]  Extract
+  │ 
+  │ [step_start]  Assess
+  │ [anchor_check]  NoHallucination
+  │ [anchor_pass]  confidence: 0.87
+  │ [model_call]  claude-3-5-sonnet-20241022
+  │   prompt_tokens: 498
+  │   completion_tokens: 243
+  │ [validation_pass]  RiskAnalysis
+  │ [step_end]  Assess
+  └─
+
+════════════════════════════════════════════════════════════
+```
+
+### Event Color Coding
+
+When colors are enabled (default):
+
+| Event Type | Color |
+|------------|-------|
+| `step_start`, `step_end` | Cyan |
+| `model_call`, `model_response` | Magenta |
+| `anchor_pass`, `validation_pass` | Green |
+| `anchor_breach`, `validation_fail` | Red |
+| `retry_attempt`, `refine_start`, `anchor_check` | Yellow |
+| `memory_read`, `memory_write`, `confidence_check` | Dim gray |
+
+## Trace Structure
+
+Execution traces are JSON files with this structure:
+
+```json
+{
+  "_meta": {
+    "source": "program.axon",
+    "backend": "anthropic",
+    "axon_version": "0.4.0a0",
+    "start_time": "2026-03-06T15:23:45.123Z",
+    "duration_ms": 1247
+  },
+  "spans": [
+    {
+      "name": "Flow: AnalyzeContract",
+      "duration_ms": 1247,
+      "events": [ ... ],
+      "children": [ ... ]
+    }
+  ],
+  "events": [ ... ]
+}
+```
+
+## Event Types
+
+AXON traces include 14 event types:
+
+### Execution Events
+
+<ResponseField name="step_start" type="event">
+  Marks the beginning of a flow step
+  
+  **Data**: `step_name`, `inputs`
+</ResponseField>
+
+<ResponseField name="step_end" type="event">
+  Marks the completion of a flow step
+  
+  **Data**: `step_name`, `outputs`, `duration_ms`
+</ResponseField>
+
+### Model Interaction
+
+<ResponseField name="model_call" type="event">
+  LLM API request initiated
+  
+  **Data**: `model`, `prompt_tokens`, `temperature`, `max_tokens`
+</ResponseField>
+
+<ResponseField name="model_response" type="event">
+  LLM API response received
+  
+  **Data**: `completion_tokens`, `finish_reason`, `content_preview`
+</ResponseField>
+
+### Validation & Anchors
+
+<ResponseField name="anchor_check" type="event">
+  Anchor constraint being evaluated
+  
+  **Data**: `anchor_name`, `constraint_type`
+</ResponseField>
+
+<ResponseField name="anchor_pass" type="event">
+  Anchor constraint satisfied
+  
+  **Data**: `anchor_name`, `confidence`
+</ResponseField>
+
+<ResponseField name="anchor_breach" type="event">
+  Anchor constraint violated
+  
+  **Data**: `anchor_name`, `violation_reason`, `severity`
+</ResponseField>
+
+<ResponseField name="validation_pass" type="event">
+  Output type validation succeeded
+  
+  **Data**: `expected_type`, `actual_type`
+</ResponseField>
+
+<ResponseField name="validation_fail" type="event">
+  Output type validation failed
+  
+  **Data**: `expected_type`, `actual_type`, `reason`
+</ResponseField>
+
+### Retry & Refinement
+
+<ResponseField name="retry_attempt" type="event">
+  Retry engine attempting recovery
+  
+  **Data**: `attempt_number`, `max_attempts`, `failure_context`
+</ResponseField>
+
+<ResponseField name="refine_start" type="event">
+  Refinement loop initiated
+  
+  **Data**: `reason`, `previous_output`
+</ResponseField>
+
+### Memory Operations
+
+<ResponseField name="memory_read" type="event">
+  Reading from persistent memory
+  
+  **Data**: `key`, `value_preview`
+</ResponseField>
+
+<ResponseField name="memory_write" type="event">
+  Writing to persistent memory
+  
+  **Data**: `key`, `value_preview`
+</ResponseField>
+
+### Epistemic Checks
+
+<ResponseField name="confidence_check" type="event">
+  Confidence threshold evaluation
+  
+  **Data**: `actual_confidence`, `required_confidence`, `passed`
+</ResponseField>
+
+## Examples
+
+### Basic Trace Visualization
+
+```bash
+# Generate trace during execution
+axon run program.axon --trace
+
+# Visualize the trace
+axon trace program.trace.json
+```
+
+### Non-Interactive Output
+
+```bash
+axon trace program.trace.json --no-color > trace.log
+```
+
+Save trace output to a file without color codes.
+
+### Filtering with jq
+
+```bash
+# Extract all model calls
+cat program.trace.json | jq '.events[] | select(.type == "model_call")'
+
+# Count retry attempts
+cat program.trace.json | jq '[.events[] | select(.type == "retry_attempt")] | length'
+
+# Find anchor breaches
+cat program.trace.json | jq '.events[] | select(.type == "anchor_breach")'
+
+# Calculate total tokens
+cat program.trace.json | jq '
+  [.events[] | select(.type == "model_call" or .type == "model_response") | 
+   .data.prompt_tokens // 0, .data.completion_tokens // 0] | add
+'
+```
+
+### Comparing Traces
+
+```bash
+# Run with different backends
+axon run program.axon --backend anthropic --trace
+mv program.trace.json program.anthropic.trace.json
+
+axon run program.axon --backend openai --trace
+mv program.trace.json program.openai.trace.json
+
+# Compare token usage
+for file in *.trace.json; do
+  echo "$file:"
+  cat "$file" | jq '[.events[] | select(.type=="model_call") | 
+    .data.prompt_tokens // 0] | add'
+done
+```
+
+### Debugging Failures
+
+```bash
+# Run and trace
+axon run failing_program.axon --trace
+
+# Visualize to find the failure point
+axon trace failing_program.trace.json
+
+# Extract error details
+cat failing_program.trace.json | jq '.events[] | 
+  select(.type == "anchor_breach" or .type == "validation_fail")'
+```
+
+## Trace Analysis
+
+### Performance Profiling
+
+Identify slow steps:
+
+```bash
+cat program.trace.json | jq '.spans[] | {name, duration_ms}'
+```
+
+Output:
+```json
+{"name": "Extract", "duration_ms": 342}
+{"name": "Assess", "duration_ms": 567}
+{"name": "Report", "duration_ms": 183}
+```
+
+### Token Usage Analysis
+
+```bash
+cat program.trace.json | jq '
+  .events[] | 
+  select(.type == "model_call" or .type == "model_response") |
+  {type, tokens: (.data.prompt_tokens // 0) + (.data.completion_tokens // 0)}
+'
+```
+
+### Retry Pattern Detection
+
+```bash
+cat program.trace.json | jq '
+  [.events[] | select(.type == "retry_attempt")] | 
+  group_by(.data.step_name) | 
+  map({step: .[0].data.step_name, retries: length})
+'
+```
+
+### Anchor Effectiveness
+
+```bash
+cat program.trace.json | jq '
+  {total: [.events[] | select(.type == "anchor_check")] | length,
+   passed: [.events[] | select(.type == "anchor_pass")] | length,
+   breached: [.events[] | select(.type == "anchor_breach")] | length}
+'
+```
+
+## Integration Examples
+
+### CI/CD Trace Collection
+
+```yaml
+# .github/workflows/test.yml
+- name: Run AXON Tests
+  run: |
+    axon run test.axon --trace
+    axon trace test.trace.json --no-color > test_output.log
+
+- name: Upload Trace
+  uses: actions/upload-artifact@v3
+  with:
+    name: execution-trace
+    path: test.trace.json
+```
+
+### Automated Performance Testing
+
+```bash
+#!/bin/bash
+# perf_test.sh
+
+for i in {1..10}; do
+  echo "Run $i"
+  axon run program.axon --trace
+  mv program.trace.json "traces/run_$i.trace.json"
+done
+
+# Aggregate results
+for file in traces/*.trace.json; do
+  echo -n "$file: "
+  cat "$file" | jq '._meta.duration_ms'
+done | awk '{sum+=$2; count++} END {print "Average:", sum/count, "ms"}'
+```
+
+### Log Aggregation
+
+```bash
+# Send traces to logging service
+axon run program.axon --trace
+cat program.trace.json | \
+  jq -c '.events[]' | \
+  while read event; do
+    curl -X POST https://logs.example.com/api/v1/logs \
+      -H "Content-Type: application/json" \
+      -d "$event"
+  done
+```
+
+## Troubleshooting
+
+### Invalid JSON
+
+```bash
+✗ Invalid JSON: Unexpected token at position 123
+```
+
+**Cause**: Corrupted trace file.
+
+**Solution**: Regenerate the trace:
+
+```bash
+axon run program.axon --trace
+```
+
+### File Not Found
+
+```bash
+✗ File not found: program.trace.json
+```
+
+**Solution**: Ensure `--trace` was used during execution:
+
+```bash
+axon run program.axon --trace  # Generates .trace.json
+```
+
+### Empty Trace
+
+**Cause**: Execution failed before trace capture.
+
+**Solution**: Check execution errors first:
+
+```bash
+axon run program.axon  # Without --trace
+```
+
+## Related Commands
+
+<CardGroup cols={2}>
+  <Card title="run" icon="play" href="/cli/run">
+    Generate traces with --trace flag
+  </Card>
+  <Card title="Debugging Guide" icon="bug" href="/guides/debugging">
+    Learn debugging techniques
+  </Card>
+</CardGroup>
+
+## Advanced Usage
+
+### Custom Trace Processing
+
+Create a Python script to analyze traces:
+
+```python
+import json
+import sys
+
+with open(sys.argv[1]) as f:
+    trace = json.load(f)
+
+# Extract key metrics
+model_calls = [e for e in trace['events'] if e['type'] == 'model_call']
+total_tokens = sum(
+    e['data'].get('prompt_tokens', 0) + 
+    e['data'].get('completion_tokens', 0) 
+    for e in model_calls
+)
+
+print(f"Total API calls: {len(model_calls)}")
+print(f"Total tokens: {total_tokens}")
+print(f"Duration: {trace['_meta']['duration_ms']}ms")
+```
+
+Run it:
+
+```bash
+python analyze_trace.py program.trace.json
+```

@@ -1,122 +1,156 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "AXON",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#94cb04",
+    "light": "#545454",
+    "dark": "#94cb04"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "/favicon.png",
+  "logo": {
+    "light": "/logo-light.png",
+    "dark": "/logo-light.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/Bemarking/axon-ai"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/Bemarking/axon-ai"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/cognitive-primitives",
+              "concepts/type-system",
+              "concepts/compilation-pipeline",
+              "concepts/error-handling"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Language Reference",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "language/syntax-overview",
+              "language/persona",
+              "language/context",
+              "language/flow",
+              "language/anchor",
+              "language/types",
+              "language/tools",
+              "language/memory"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Examples",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "examples/contract-analyzer",
+              "examples/sentiment-analysis",
+              "examples/data-extraction",
+              "examples/multi-step-reasoning"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Architecture",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Compiler",
             "pages": [
-              "api-reference/introduction"
+              "architecture/overview",
+              "architecture/lexer-parser",
+              "architecture/ast-ir",
+              "architecture/type-checker"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Backends",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "architecture/backends/overview",
+              "architecture/backends/anthropic",
+              "architecture/backends/openai",
+              "architecture/backends/gemini",
+              "architecture/backends/ollama"
+            ]
+          },
+          {
+            "group": "Runtime",
+            "pages": [
+              "architecture/runtime/executor",
+              "architecture/runtime/validators",
+              "architecture/runtime/retry-engine",
+              "architecture/runtime/tracer",
+              "architecture/runtime/memory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/overview",
+              "cli/check",
+              "cli/compile",
+              "cli/run",
+              "cli/trace"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "cli/api-keys",
+              "cli/tool-modes",
+              "cli/backends"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Python API",
+            "pages": [
+              "api/overview",
+              "api/lexer",
+              "api/parser",
+              "api/type-checker",
+              "api/ir-generator",
+              "api/backends"
+            ]
+          },
+          {
+            "group": "Runtime API",
+            "pages": [
+              "api/runtime/executor",
+              "api/runtime/context",
+              "api/runtime/tools",
+              "api/runtime/memory"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

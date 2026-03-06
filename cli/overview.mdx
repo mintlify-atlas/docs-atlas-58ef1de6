@@ -1,0 +1,174 @@
+---
+title: CLI Overview
+description: Command-line interface for the AXON programming language
+---
+
+The AXON CLI provides a complete toolchain for developing, compiling, and executing AXON programs. All commands follow a consistent pattern and support both interactive and programmatic workflows.
+
+## Installation
+
+```bash
+# From PyPI
+pip install axon-lang
+
+# With real tool backends (WebSearch, etc.)
+pip install axon-lang[tools]
+
+# Verify installation
+axon version
+```
+
+## Command Structure
+
+All AXON CLI commands follow this format:
+
+```bash
+axon <command> [arguments] [options]
+```
+
+## Available Commands
+
+<CardGroup cols={2}>
+  <Card title="check" icon="circle-check" href="/cli/check">
+    Validate syntax and semantics without execution
+  </Card>
+  <Card title="compile" icon="code" href="/cli/compile">
+    Compile source code to AXON IR JSON
+  </Card>
+  <Card title="run" icon="play" href="/cli/run">
+    Execute AXON programs end-to-end
+  </Card>
+  <Card title="trace" icon="chart-line" href="/cli/trace">
+    Visualize execution traces and debug flows
+  </Card>
+</CardGroup>
+
+## Quick Start
+
+```bash
+# 1. Validate your program
+axon check program.axon
+
+# 2. Compile to IR (optional)
+axon compile program.axon --backend anthropic
+
+# 3. Execute with tracing
+axon run program.axon --trace --backend openai
+
+# 4. Analyze the trace
+axon trace program.trace.json
+```
+
+## Global Options
+
+### Version Information
+
+```bash
+axon --version
+axon -V
+```
+
+Displays the installed `axon-lang` version.
+
+### Help
+
+```bash
+axon --help
+axon <command> --help
+```
+
+Shows usage information for the CLI or specific commands.
+
+## Exit Codes
+
+All AXON CLI commands use consistent exit codes:
+
+| Code | Meaning |
+|------|----------|
+| `0` | Success — operation completed without errors |
+| `1` | Compilation or execution error |
+| `2` | I/O error (file not found, invalid JSON, etc.) |
+
+## Pipeline Architecture
+
+The AXON compiler follows a multi-stage pipeline:
+
+```mermaid
+graph LR
+    A[.axon Source] --> B[Lexer]
+    B --> C[Parser]
+    C --> D[AST]
+    D --> E[Type Checker]
+    E --> F[IR Generator]
+    F --> G[AXON IR]
+    G --> H[Backend]
+    H --> I[Executor]
+    I --> J[Result]
+```
+
+Each CLI command accesses different stages:
+
+- **check**: Runs through Type Checker
+- **compile**: Runs through IR Generator
+- **run**: Full pipeline including Executor
+
+## Environment Variables
+
+The CLI respects standard environment variables for configuration. See [API Keys](/cli/api-keys) for authentication setup.
+
+## Output Formats
+
+### Colored Terminal Output
+
+By default, the CLI uses ANSI color codes for enhanced readability:
+
+- ✓ Green for success
+- ✗ Red for errors
+- Yellow for warnings
+- Cyan for informational output
+
+Disable colors with `--no-color` (supported by `check` and `trace` commands).
+
+### JSON Output
+
+For programmatic access, use `--stdout` with the `compile` command to output machine-readable JSON.
+
+## Examples
+
+### Development Workflow
+
+```bash
+# Iterative development
+axon check contract_analyzer.axon
+# ... fix errors ...
+axon check contract_analyzer.axon
+axon run contract_analyzer.axon --trace
+```
+
+### CI/CD Integration
+
+```bash
+# Non-interactive validation
+axon check src/**/*.axon --no-color || exit 1
+axon compile src/main.axon --stdout > dist/main.ir.json
+```
+
+### Production Execution
+
+```bash
+# Run with production backend and real tools
+export ANTHROPIC_API_KEY="sk-ant-..."
+export SERPER_API_KEY="..."
+axon run main.axon --backend anthropic --tool-mode real
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Command Reference" icon="terminal" href="/cli/check">
+    Explore detailed documentation for each command
+  </Card>
+  <Card title="Configuration" icon="gear" href="/cli/api-keys">
+    Set up API keys and tool backends
+  </Card>
+</CardGroup>
