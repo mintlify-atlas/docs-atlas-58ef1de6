@@ -113,7 +113,8 @@
               "cli/check",
               "cli/compile",
               "cli/run",
-              "cli/trace"
+              "cli/trace",
+              "cli/version"
             ]
           },
           {

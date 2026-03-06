@@ -211,8 +211,8 @@ def _apply_instruction_template(
 def compile_tool_spec(self, tool: IRToolSpec) -> dict[str, Any]:
     # Check if model supports tools (hypothetical API)
     if self._model_supports_tools():
-        # Return Ollama tool format (TBD)
-        return {"name": tool.name, "description": ...}
+        # Return Ollama tool format
+        return {"name": tool.name, "description": tool.description}
     else:
         # Degrade to text-based tool calling
         return {

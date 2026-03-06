@@ -1,0 +1,133 @@
+---
+title: 'axon version'
+description: 'Display AXON compiler version information'
+icon: 'hashtag'
+---
+
+# axon version
+
+Display the installed version of `axon-lang`.
+
+## Syntax
+
+```bash
+axon version
+```
+
+Or use the short flag:
+
+```bash
+axon --version
+axon -V
+```
+
+## Description
+
+The `version` command displays the currently installed version of the AXON compiler and runtime. This is useful for:
+
+- **Troubleshooting** — Verify which version is installed when reporting issues
+- **Compatibility** — Check if you have the required version for a project
+- **Updates** — Confirm successful upgrades after running `pip install --upgrade axon-lang`
+
+## Output Format
+
+The command outputs a single line with the package name and version:
+
+```
+axon-lang 0.4.0a0
+```
+
+**Version Format**: `major.minor.patch[status]`
+- `0.4.0` — Semantic version number
+- `a0` — Alpha release indicator (removed in stable releases)
+
+## Examples
+
+### Check Installed Version
+
+```bash
+axon version
+```
+
+**Output**:
+```
+axon-lang 0.4.0a0
+```
+
+### Use in Scripts
+
+```bash
+#!/bin/bash
+VERSION=$(axon --version | cut -d' ' -f2)
+echo "Running AXON $VERSION"
+
+if [[ "$VERSION" < "0.4.0" ]]; then
+    echo "Error: AXON 0.4.0+ required"
+    exit 1
+fi
+```
+
+### CI/CD Version Verification
+
+```yaml .github/workflows/test.yml
+- name: Check AXON version
+  run: |
+    axon version
+    axon --version | grep "0.4.0"
+```
+
+## Exit Codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Success — Version displayed |
+
+## Related Commands
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install or upgrade AXON
+  </Card>
+  <Card title="CLI Overview" icon="terminal" href="/cli/overview">
+    All available commands
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+### Command Not Found
+
+If `axon version` fails with `command not found`:
+
+```bash
+# Check if axon-lang is installed
+pip show axon-lang
+
+# Reinstall if needed
+pip install axon-lang
+```
+
+### Wrong Version Displayed
+
+If you upgraded but still see the old version:
+
+```bash
+# Force reinstall
+pip install --upgrade --force-reinstall axon-lang
+
+# Verify installation location
+which axon
+
+# Check Python environment
+python -m axon.cli version
+```
+
+### Multiple Python Environments
+
+If you have multiple Python environments:
+
+```bash
+# Use the specific Python interpreter
+python3.12 -m pip install axon-lang
+python3.12 -m axon.cli version
+```
